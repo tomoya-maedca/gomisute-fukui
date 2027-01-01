@@ -1,0 +1,13 @@
+{
+  "name": "gomisute-fukui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fetch": "node scripts/fetch.mjs",
+    "build": "node scripts/build-data.mjs && node scripts/build-sw.mjs",
+    "update": "npm run fetch && npm run build && npm test",
+    "test": "node --test",
+    "dev": "python3 -m http.server 8123 --directory public"
+  }
+}

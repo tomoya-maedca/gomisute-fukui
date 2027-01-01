@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ごみすて福井</title>
+<meta name="claude:search" content="福井市のごみ収集日と分別を調べるアプリ。町名を選ぶと次に出すごみがごみ袋の絵で表示され、種類ごとの次の収集日と月間カレンダーも見られます。品目名での検索と、台所や家電などイラスト付きの種類別一覧があります。ごみ出しカレンダー、ごみ分別辞典。">
+<meta name="description" content="福井市のごみ収集日と分別を、町名と品目から調べられます。">
+<meta name="theme-color" content="#eaf1f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14202a" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<meta name="apple-mobile-web-app-title" content="ごみすて">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-row">
+    <h1>ごみすて福井</h1>
+    <button type="button" id="town-button" class="town-button" hidden></button>
+  </div>
+  <form id="search-form" role="search">
+    <label for="q">何を捨てますか</label>
+    <div class="field">
+      <input id="q" type="search" placeholder="例: モバイルバッテリー" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      <button type="button" id="clear" hidden>消す</button>
+    </div>
+    <a class="browse-link" href="#list">品目の種類から探す</a>
+  </form>
+</header>
+<main>
+  <section id="results" aria-live="polite" hidden></section>
+  <div id="home"><p class="loading">収集日を読み込んでいます</p></div>
+</main>
+<footer>
+  <p>個人が作った非公式のアプリです。大雪などで収集が変わることがあります。迷ったときは<a href="https://www.city.fukui.lg.jp/gomi/index.html">市のごみの収集日</a>を確認するか、収集資源センター（<a href="tel:0776350052">0776-35-0052</a>）に問い合わせてください。</p>
+  <p>収集日は<a href="https://www.city.fukui.lg.jp/gomi/index.html">福井市のごみ収集カレンダー</a>（<a href="https://www.city.fukui.lg.jp/sisei/kohou/hp/site-p.html">CC BY-SA</a>）、町名と分別は<a href="https://www.pref.fukui.lg.jp/doc/dx-suishin/opendata/list_ct.html">福井県オープンデータ</a>（<a href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>）を加工して使っています。</p>
+</footer>
+
+<dialog id="town-dialog" aria-labelledby="town-title">
+  <div class="dialog-head">
+    <h2 id="town-title">お住まいの町を選んでください</h2>
+    <button type="button" data-close>閉じる</button>
+  </div>
+  <label for="town-q">町名（ひらがなでも探せます）</label>
+  <input id="town-q" type="search" autocomplete="off" placeholder="例: あかり、大手">
+  <div id="town-list"></div>
+</dialog>
+
+<dialog id="ics-dialog" aria-labelledby="ics-title">
+  <form method="dialog" id="ics-form">
+    <div class="dialog-head">
+      <h2 id="ics-title">カレンダーに取り込む</h2>
+      <button type="button" data-close>閉じる</button>
+    </div>
+    <p>スマホのカレンダーに収集日を入れ、出し忘れを通知で防ぎます。</p>
+    <fieldset>
+      <legend>お知らせの時刻</legend>
+      <label><input type="radio" name="timing" value="eve" checked> 前日の夜8時</label>
+      <label><input type="radio" name="timing" value="morning"> 当日の朝6時30分</label>
+    </fieldset>
+    <fieldset>
+      <legend>取り込むごみ</legend>
+      <div id="ics-types"></div>
+    </fieldset>
+    <p id="ics-count"></p>
+    <button type="submit" class="primary" id="ics-go">カレンダーに取り込む</button>
+    <p class="fine">iPhoneは、開いた画面で「すべてを追加」を選びます。Androidで開けないときは、パソコンのGoogleカレンダーの「設定」から「インポート」でファイルを選んでください。</p>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

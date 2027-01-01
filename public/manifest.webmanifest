@@ -1,0 +1,17 @@
+{
+  "name": "ごみすて福井",
+  "short_name": "ごみすて",
+  "description": "福井市のごみ収集日と分別を、町名と品目から調べられます。",
+  "lang": "ja",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eaf1f5",
+  "theme_color": "#eaf1f5",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
