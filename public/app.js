@@ -122,7 +122,7 @@ function renderResults() {
   $('clear').hidden = !on;
   $('results').hidden = !on && !view;
   $('home').hidden = on || !!view;
-  document.querySelector('.browse-link').hidden = !!view;
+  document.querySelector('.entry').hidden = on || !!view;
   if ((!on && !view) || !data) return;
   now = nowJST();
   const region = town?.r ?? 'fm';
