@@ -28,7 +28,7 @@ npm run update   # 公開データの取得 → 変換 → テスト（Poppler �
 - 美山（m1・m2）のカレンダーには「電池類」の記載がないため、早見表に従い「びん」と同じ日にしている。
 - A9の令和9年度カレンダーは、市のページのリンクが令和8年度を指しているため、`scripts/fetch.mjs` で差し替えている。
 
-収集日は福井市のごみ収集カレンダー（[CC BY-SA](https://www.city.fukui.lg.jp/sisei/kohou/hp/site-p.html)）、町名と分別は[福井県オープンデータ](https://www.pref.fukui.lg.jp/doc/dx-suishin/opendata/list_ct.html)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)）を加工したもの。
+出典と利用条件は [DATA-LICENSE.md](DATA-LICENSE.md) を参照。元のPDFとCSVはリポジトリに含めていない。
 
 ## 更新が必要な時期
 

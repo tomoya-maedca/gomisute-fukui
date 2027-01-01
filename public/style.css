@@ -180,7 +180,8 @@ fieldset input { width: 20px; height: 20px; accent-color: var(--action); margin:
 .fine { font-size: .9rem; color: var(--sub); }
 
 footer { margin-top: 56px; padding-block: 20px 36px; font-size: .85rem; color: var(--sub); }
-footer p + p { margin-top: 10px; }
+footer p + p, .credits + p { margin-top: 10px; }
+.credits { list-style: disc; padding-left: 1.4em; }
 
 @media (min-width: 860px) {
   #home { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 56px; align-items: start; }
