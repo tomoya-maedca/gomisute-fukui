@@ -51,7 +51,7 @@ function renderHome() {
       <button type="button" class="primary" data-town>町名を選ぶ</button></section>`;
     return;
   }
-  btn.innerHTML = `${h(town.n)}<span>変更</span>`;
+  btn.innerHTML = `<b title="${h(town.n)}">${h(town.n)}</b><span>変更</span>`;
   const warn = town.w ? `<p class="notice">${h(town.w)} <a href="tel:0776350052">0776-35-0052</a></p>` : '';
   if (town.a === 'ask') {
     el.innerHTML = `<section class="welcome"><h2>${h(town.n)}の収集日は公開されていません</h2>${warn}
@@ -305,6 +305,17 @@ async function exportICS() {
 }
 
 // ---- 操作 ----
+// タイトル: 読み直さずに、検索も一覧も閉じて最初の画面に戻す
+$('home-link').addEventListener('click', (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  $('q').value = '';
+  month = undefined;
+  if (location.hash) history.pushState(null, '', location.pathname + location.search);
+  if (data) { renderHome(); renderResults(); }
+  window.scrollTo(0, 0);
+});
+window.addEventListener('popstate', renderResults);
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
