@@ -1,8 +1,8 @@
 # データのライセンス
 
-`public/data/data.json`（収集日・町名・分別）は、次の著作物を改変して作成した。[クリエイティブ・コモンズ・ライセンス 表示-継承 4.0 国際](https://creativecommons.org/licenses/by-sa/4.0/deed.ja)で提供する。
+`public/data/data.json`（収集日・町名・分別）と `public/places.js` の持ち込み先の情報は、次の著作物を改変して作成した。[クリエイティブ・コモンズ・ライセンス 表示-継承 4.0 国際](https://creativecommons.org/licenses/by-sa/4.0/deed.ja)で提供する。
 
-- ごみ収集カレンダー、ごみの分別検索帳、ごみの分け方・出し方早見表、福井市、[クリエイティブ・コモンズ・ライセンス 表示-継承](https://www.city.fukui.lg.jp/sisei/kohou/hp/site-p.html)
+- ごみ収集カレンダー、ごみの分別検索帳、ごみの分け方・出し方早見表、ごみ・資源物の持込先、福井市、[クリエイティブ・コモンズ・ライセンス 表示-継承](https://www.city.fukui.lg.jp/sisei/kohou/hp/site-p.html)
 - ごみ収集日一覧、ごみ分別一覧、福井県、[クリエイティブ・コモンズ・ライセンス 表示 4.0 国際](https://creativecommons.org/licenses/by/4.0/deed.ja)
 
 主な改変: PDFのカレンダーを日付データに変換、県と市で食い違う品目の補正、重複品目の統合、検索用の別名と品目の種類の追加。

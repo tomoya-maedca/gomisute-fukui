@@ -1,6 +1,6 @@
 // scripts/build-sw.mjs が生成する。直接編集しない
-const CACHE = 'gomisute-ac872ef96458';
-const FILES = ["./","app.js","data/data.json","icons.js","icons/apple-180.png","icons/icon-192.png","icons/icon-512.png","icons/icon.svg","icons/maskable-512.png","lib.js","manifest.webmanifest","style.css"];
+const CACHE = 'gomisute-948a17d9fbe2';
+const FILES = ["./","app.js","data/data.json","icons.js","icons/apple-180.png","icons/icon-192.png","icons/icon-512.png","icons/icon.svg","icons/maskable-512.png","lib.js","manifest.webmanifest","places.js","style.css"];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });

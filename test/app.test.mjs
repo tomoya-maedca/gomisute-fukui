@@ -138,3 +138,21 @@ test('定型の補足だけを短くし、ほかの注意は残す', () => {
   assert.equal(L.shortNote({ c: 'burn', t: '40cm角に切る' }), '40cm角に切る');
   assert.equal(L.shortNote({ c: 'burn' }), '');
 });
+
+test('持ち込み先: 市の表どおりの回収品目で、連絡先とリンクがそろっている', async () => {
+  const P = await import('../public/places.js');
+  for (const p of P.PLACES) {
+    assert.match(p.tel, /^0776-\d{2}-\d{4}$/, p.name);
+    assert.match(p.addr, /^(福井市|永平寺町)/, p.name);
+    assert.match(p.url, /^https:\/\/www\.city\.fukui\.lg\.jp\//, p.name);
+    assert.ok(p.takes.length && p.takes.every((t) => P.PLACE_KINDS[t]), p.name);
+    assert.ok(P.PLACE_GROUPS[p.group]);
+  }
+  const names = (k) => P.placesFor(k).filter((p) => p.group === 'wakeruba').map((p) => p.name);
+  for (const k of ['paper', 'can', 'glass', 'pet']) assert.equal(names(k).length, 4, k);
+  assert.deepEqual(names('battery'), ['収集資源センター', 'クリーンセンター']);
+  assert.ok(!names('lamp').includes('増田喜 福井営業所') && names('lamp').length === 3);
+  assert.deepEqual(names('plastic'), ['福井環境事業 二日市リサイクルセンター']);
+  assert.equal(P.placeKind('group'), 'paper');
+  assert.equal(P.placeKind('burn'), null);
+});

@@ -3,6 +3,7 @@ import {
   nextAny, nextOf, nowJST, relative, resolveItem, search, shortNote, typeInfo, variantName,
 } from './lib.js';
 import { genreIcon } from './icons.js';
+import { GUIDES, PLACE_GROUPS, PLACE_KINDS, mapUrl, placeKind, placesFor } from './places.js';
 
 const $ = (id) => document.getElementById(id);
 const h = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -35,7 +36,8 @@ function picture(id, info) {
 }
 const mark = (color) => `<span class="mark c-${color}" aria-hidden="true"></span>`;
 
-const contents = (id, info) => `<p class="ex">${h(info.ex)}など</p><p>${h(info.how)}</p><p><a href="#c-${id}">${h(info.label)}の品目をすべて見る</a></p>`;
+const placeLink = (c) => (placeKind(c) ? `<p><a href="#place-${placeKind(c)}">持ち込める場所を見る</a></p>` : '');
+const contents = (id, info) => `<p class="ex">${h(info.ex)}など</p><p>${h(info.how)}</p><p><a href="#c-${id}">${h(info.label)}の品目をすべて見る</a></p>${placeLink(id)}`;
 
 // ---- ホーム ----
 function renderHome() {
@@ -154,10 +156,10 @@ function card({ name, rows }, region, open) {
   const cats = [...new Set(rows.map((r) => r.c))];
   const hows = cats.map((c) => {
     const info = typeInfo(c, region, now.date);
-    return `<p>${cats.length > 1 ? `<strong>${label(c)}</strong><br>` : ''}${h(info.how)}</p>${info.url ? `<p><a href="${h(info.url)}">${h(info.urlText)}</a></p>` : ''}`;
+    return `<p>${cats.length > 1 ? `<strong>${label(c)}</strong><br>` : ''}${h(info.how)}</p>${info.url ? `<p><a href="${h(info.url)}">${h(info.urlText)}</a></p>` : ''}${c === 'group' ? '' : placeLink(c)}`;
   }).join('');
   const url = rows.find((r) => r.u)?.u;
-  return `<li class="hit"><h3>${h(name)}</h3>${body}
+  return `<li class="hit"><h3>${h(name)}</h3>${body}${cats.includes('group') ? placeLink('group') : ''}
     <details${open ? ' open' : ''}><summary>出し方</summary>${hows}${url ? `<p><a href="${h(url)}">市の案内を見る</a></p>` : ''}</details></li>`;
 }
 
@@ -166,6 +168,7 @@ function currentList() {
   const key = location.hash.slice(1);
   const [k, v] = key.split('-');
   if (key === 'list') return {};
+  if (k === 'place' && (!v || PLACE_KINDS[v])) return { place: v || 'all' };
   if (k === 'c' && CATEGORIES.includes(v)) return { c: v };
   if (k === 'j' && Object.hasOwn(GENRES, v)) return { j: v };
   const g = k === 'g' && GYOS.find((x) => GYO_ID[x] === v);
@@ -182,6 +185,7 @@ const regionNote = () => (town ? '' : '<p>福井・美山区域の分別です�
 function renderList(view, region) {
   const items = data.items[region], date = region === 'fm' ? now.date : '';
   const el = $('results');
+  if (view.place) { renderPlaces(view.place === 'all' ? null : view.place); return; }
   const count = (by) => group(browse(items, by, date)).length;
   const label = (c) => h(typeInfo(c, region, now.date).label);
   if (!view.c && !view.g && !view.j) {
@@ -189,6 +193,8 @@ function renderList(view, region) {
       <ul class="genres">${Object.entries(GENRES).map(([j, name]) => `<li><a href="#j-${j}">${genreIcon(j)}<strong>${name}</strong><span>${GENRE_EX[j]}</span></a></li>`).join('')}</ul>
       <h2>ごみの分別から探す</h2>
       <ul class="cats">${CATEGORIES.map((c) => `<li><a href="#c-${c}">${mark(colorOf(c))}<span class="name">${label(c)}</span><small>${count({ c })}品目</small></a></li>`).join('')}</ul>
+      <h2>自分で持ち込む</h2>
+      <p class="after"><a href="#place">無料で持ち込める場所を見る</a></p>
       <h2>五十音から探す</h2>
       <ul class="gyos">${GYOS.map((g) => `<li><a href="#g-${GYO_ID[g]}">${g}行</a></li>`).join('')}</ul>`;
     return;
@@ -207,8 +213,27 @@ function renderList(view, region) {
   el.innerHTML = `<p><a href="#list">一覧の選び直し</a></p>
     <h2 class="list-title">${view.c ? mark(colorOf(view.c)) : view.j ? genreIcon(view.j) : ''}${title}</h2>${regionNote()}
     ${view.c ? `<p>${d ? `<strong>次は${fmt(d)}、${relative(now.date, d)}です。</strong>` : ''}${h(info.how)}</p>${info.url ? `<p><a href="${h(info.url)}">${h(info.urlText)}</a></p>` : ''}` : ''}
+    ${view.c ? placeLink(view.c) : ''}
     ${sections.length > 2 ? `<ul class="jump">${sections.map(([j, n]) => `<li><button type="button" data-jump="${j}">${genreIcon(j)}${n}</button></li>`).join('')}</ul>` : ''}
     ${sections.map(([j, n, l]) => `${n ? `<h3 id="sec-${j}" tabindex="-1">${genreIcon(j)}${n}</h3>` : ''}<ul class="items">${group(l).map(row).join('')}</ul>`).join('')}`;
+}
+
+// ---- 持ち込み先（#place / #place-種類） ----
+function renderPlaces(kind) {
+  const list = placesFor(kind);
+  const item = (p) => `<li><h4>${h(p.name)}</h4>
+    ${p.hours ? `<p>${h(p.hours)}</p>` : ''}
+    ${p.group === 'paper' ? '' : `<p class="takes">${Object.entries(PLACE_KINDS).filter(([k]) => p.takes.includes(k)).map(([k, n]) => `<span class="c-${k}${k === kind ? ' on' : ''}">${n}</span>`).join('')}</p>`}
+    <p class="links"><a href="${h(mapUrl(p))}">${h(p.addr)}の地図</a><a href="tel:${p.tel.replace(/-/g, '')}">${p.tel}</a>${p.group === 'paper' ? '' : `<a href="${h(p.url)}">市の案内ページ</a>`}${p.site ? `<a href="${h(p.site)}">会社のサイト</a>` : ''}</p></li>`;
+  $('results').innerHTML = `<p><a href="#">収集日に戻る</a></p>
+    <h2 class="list-title">${kind ? `${PLACE_KINDS[kind]}を持ち込める場所` : '無料で持ち込める場所'}</h2>
+    <p>家庭から出たものに限ります。お店や会社のごみは持ち込めません。</p>
+    <ul class="kinds"><li><a href="#place"${kind ? '' : ' aria-current="true"'}>すべて</a></li>${Object.entries(PLACE_KINDS).map(([k, n]) => `<li><a href="#place-${k}"${k === kind ? ' aria-current="true"' : ''}>${n}</a></li>`).join('')}</ul>
+    ${kind === 'battery' ? `<p class="notice">膨らんだもの、壊れたものは、回収ボックスやコンテナに入れず、窓口で職員に直接渡してください。<a href="${GUIDES.battery}">電池類の出し方</a></p>` : ''}
+    ${Object.entries(PLACE_GROUPS).map(([g, info]) => [g, info, list.filter((p) => p.group === g)]).filter(([, , l]) => l.length).map(([g, info, l]) => `<h3>${info.title}</h3>
+      ${info.text ? `<p>${info.text}</p>` : ''}${g === 'paper' ? `<p><a href="${GUIDES.paper}">市の案内ページ（古紙のリサイクル）</a></p>` : ''}
+      <ul class="places">${l.map(item).join('')}</ul>`).join('')}
+    ${!kind || ['paper', 'can', 'pet', 'glass'].includes(kind) ? `<h3>スーパーやドラッグストア</h3><p>店頭で資源を回収している店もあります。品目は店によって違います。<a href="${GUIDES.shops}">市の一覧を見る（PDF、2024年9月時点）</a></p>` : ''}`;
 }
 
 // ---- 町名 ----

@@ -41,7 +41,7 @@ export const OTHERS = {
   bulkyNon: { label: '粗大ごみ（燃やせない）', color: 'none',
     how: '指定袋に入らないもの、5kg以上のものが粗大ごみです。ごみステーションには出せません。収集資源センターに持ち込むか、戸別収集（有料・予約制、0776-35-0052）を申し込みます。',
     url: 'https://www.city.fukui.lg.jp/kurasi/kankyo/kgomi/sodai_kobetu.html', urlText: '戸別収集と料金を見る' },
-  group: { label: '集団資源回収', color: 'paper', how: 'ごみステーションでは収集しません。地域の集団資源回収に出すか、古紙業者に持ち込みます。' },
+  group: { label: '集団資源回収', color: 'paper', how: 'ごみステーションでは収集しません。地域の集団資源回収に出すか、古紙業者や市の回収拠点に持ち込みます。紙ひもで十字にしばります。' },
   no: { label: '市では処理できません', color: 'no', how: 'ごみステーションにも市の施設にも出せません。買った店や専門の業者に相談してください。' },
 };
 export const IDS = Object.keys(TYPES);
